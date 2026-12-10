@@ -50,5 +50,10 @@ class JacquardMotifsTests(Scenario):
         result = self.call('motif-material', {'code': 'FERN', 'meters': 2})
         self.assertEqual(result['grams'], 101)
 
+    def test_whole_gram_order_matches_the_scale_ticket(self):
+        self.call('register-loom-motif', {'code': 'SILK', 'family': 'stripe', 'ends': 12, 'thread_um': 320, 'twist': 'S', 'color': 'ecru', 'grams_per_m': 100})
+        result = self.call('motif-material', {'code': 'SILK', 'meters': 0.14, 'reserve_percent': 0})
+        self.assertEqual((result['grams'], result['threading_grams']), (15, 1))
+
     def test_zero_length_not_a_loom_job(self):
         self.rejected('motif-material', {'code': 'FERN', 'meters': 0}, 'invalid_field')

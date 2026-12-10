@@ -1,4 +1,5 @@
 """按织物长度估算包含固定穿经余耗与累计损耗的毛料。"""
+from decimal import Decimal, ROUND_CEILING
 import json
 import math
 from runtime.errors import BusinessError
@@ -119,5 +120,6 @@ def evaluate(conn, body, role):
     meters = read(body,'meters','real:0.1:200')
     reserve = read(body,'reserve_percent','real:0:25',default=8)
     threading = math.ceil(motif['ends']/12)
-    grams = math.ceil(threading + meters*motif['grams_per_m']*(1+reserve/100))
+    usage = Decimal(str(meters))*Decimal(str(motif['grams_per_m']))*(1+Decimal(str(reserve))/100)
+    grams = threading+int(usage.to_integral_value(rounding=ROUND_CEILING))
     return {'status':'estimated','grams':grams,'threading_grams':threading,'motif_revision':motif['revision']}
